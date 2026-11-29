@@ -647,6 +647,8 @@ const fecharTodosMedidores = () => {
     document.body.classList.remove('modo-foco');
 };
 
+
+    window.addEventListener('load', () => {
 document.querySelectorAll('.tabela-medidores td').forEach(celula => {
     const canvas = celula.querySelector('canvas');
 
@@ -674,6 +676,7 @@ document.querySelectorAll('.tabela-medidores td').forEach(celula => {
         canvas.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(1.45)`;
     });
 });
+  });
 
 // Fecha ao clicar em qualquer lugar fora do medidor
 document.addEventListener('click', fecharTodosMedidores);
