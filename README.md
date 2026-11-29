@@ -1,3 +1,2 @@
-Sistema de monitoramento meteorológico usando sensores de temperatura e umidade e armazenamento em nuvem - Cloud IoT.
 
-
+Feito por: 90% M.L -- 10% Y. e S. -- 0% MOA
