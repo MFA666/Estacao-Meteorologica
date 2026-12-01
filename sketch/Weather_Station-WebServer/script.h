@@ -614,19 +614,17 @@ function lerSensoresXML() {
       
       const valores = xmlDoc.getElementsByTagName("analog");
       
-      if (valores.length >= 4) {
+      if (valores.length >= 3) {
         tempAtual  = parseFloat(valores[0].childNodes[0].nodeValue);
         umidAtual  = parseFloat(valores[1].childNodes[0].nodeValue);
         ventoAtual = parseFloat(valores[2].childNodes[0].nodeValue);
-        chuvaAtual = parseFloat(valores[3].childNodes[0].nodeValue);
-
+       
         // Atualiza os 4 medidores na tela
         if (typeof Gauge !== "undefined" && Gauge.Collection) {
           if (Gauge.Collection.get('an_gauge_1')) Gauge.Collection.get('an_gauge_1').setValue(tempAtual);
           if (Gauge.Collection.get('an_gauge_2')) Gauge.Collection.get('an_gauge_2').setValue(umidAtual);
           if (Gauge.Collection.get('an_gauge_3')) Gauge.Collection.get('an_gauge_3').setValue(ventoAtual);
-          if (Gauge.Collection.get('an_gauge_4')) Gauge.Collection.get('an_gauge_4').setValue(chuvaAtual);
-        }
+            }
 
         
       }
@@ -644,18 +642,29 @@ setInterval(() => {
 const fecharTodosMedidores = () => {
     document.querySelectorAll('.tabela-medidores td.ativo').forEach(celula => {
         celula.classList.remove('ativo');
-        const canvas = celula.querySelector('canvas');
-        if (canvas) {
-            canvas.style.transform = 'translate(0px, 0px) scale(1)';
-        }
+       const medidor = celula.querySelector('canvas, .indicador-chuva');
+
+if (medidor) {
+    medidor.style.transform = 'translate(0px, 0px) scale(1)';
+}
     });
     document.body.classList.remove('modo-foco');
 };
 
-document.querySelectorAll('.tabela-medidores td').forEach(celula => {
-    const canvas = celula.querySelector('canvas');
 
-    canvas.addEventListener('click', (e) => {
+    window.addEventListener('load', () => {
+    document.querySelectorAll('.tabela-medidores td').forEach(celula => {
+
+    // Identifica tanto os medidores analógicos quanto o indicador de chuva
+    const canvas = celula.querySelector('canvas');
+    const indicador = celula.querySelector('.indicador-chuva');
+
+    // Seleciona o elemento que será ampliado
+    const medidor = canvas || indicador;
+
+    if (!medidor) return;
+
+    medidor.addEventListener('click', (e) => {
         e.stopPropagation();
 
         // Se o medidor clicado já estiver aberto, fecha e volta ao lugar
@@ -668,7 +677,7 @@ document.querySelectorAll('.tabela-medidores td').forEach(celula => {
         fecharTodosMedidores();
 
         // Calcula o deslocamento exato até o centro da tela
-        const rect = canvas.getBoundingClientRect();
+       const rect = medidor.getBoundingClientRect();
         const centroAtualX = rect.left + rect.width / 2;
         const centroAtualY = rect.top + rect.height / 2;
         const deltaX = (window.innerWidth / 2) - centroAtualX;
@@ -676,7 +685,8 @@ document.querySelectorAll('.tabela-medidores td').forEach(celula => {
 
         celula.classList.add('ativo');
         document.body.classList.add('modo-foco');
-        canvas.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(1.45)`;
+       medidor.style.transform = `translate(${deltaX}px, ${deltaY}px) scale(1.45)`;
+          });
     });
 });
 
@@ -690,7 +700,83 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
+// ==========================================================
+// BLOCO 9 - PREVISÃO DE CHUVA - OPEN-METEO
+// ==========================================================
 
+async function atualizarPrevisaoChuva() {
+
+    const url = "https://api.open-meteo.com/v1/forecast?latitude=-20.737&longitude=-48.915&hourly=precipitation_probability,precipitation&timezone=America%2FSao_Paulo&forecast_days=2";
+
+    try {
+        const resposta = await fetch(url);
+
+        if (!resposta.ok) {
+            throw new Error("Erro ao consultar Open-Meteo");
+        }
+
+        const dados = await resposta.json();
+
+        // Obtém a hora atual no fuso de Olímpia
+        const agora = new Date();
+
+        // Obtém a data e hora atuais de Olímpia
+const horarioAtual = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    hourCycle: "h23"
+}).formatToParts(agora);
+
+// Organiza os componentes da data
+const partes = {};
+
+horarioAtual.forEach(parte => {
+    partes[parte.type] = parte.value;
+});
+
+// Monta o horário no mesmo formato utilizado pelo Open-Meteo
+const horarioFormatado =
+    `${partes.year}-${partes.month}-${partes.day}T${partes.hour}:00`;
+
+// Localiza a previsão correspondente à hora atual
+const indice = dados.hourly.time.indexOf(horarioFormatado);
+
+        if (indice === -1) {
+            throw new Error("Previsão da hora atual não encontrada");
+        }
+
+        const probabilidade = dados.hourly.precipitation_probability[indice];
+        const precipitacao = dados.hourly.precipitation[indice];
+
+        // Atualiza os números do indicador
+        document.getElementById("probabilidade-chuva").textContent =
+            probabilidade + "%";
+
+        document.getElementById("precipitacao-mm").textContent =
+            Number(precipitacao).toFixed(2).replace(".", ",") + " mm";
+
+        // Atualiza o preenchimento do anel roxo
+        document.getElementById("circulo-chuva").style.setProperty(
+            "--probabilidade",
+            probabilidade + "%"
+        );
+
+        // Mantém o valor disponível para o histórico
+        chuvaAtual = probabilidade;
+
+    } catch (erro) {
+        console.error("Erro na previsão de chuva:", erro);
+    }
+}
+
+// Primeira consulta ao carregar a página
+atualizarPrevisaoChuva();
+
+// Atualiza a previsão automaticamente a cada 10 minutos
+setInterval(atualizarPrevisaoChuva, 600000);
 )rawliteral";
 
 #endif

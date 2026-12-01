@@ -145,15 +145,10 @@ void XML_response() {
         constrain(velocidadeVento, 0, 90);
   }
 
-  // 5. Calcula um indicador SIMULADO de chuva.
-  // Baseado na umidade relativa do ar.
-  int probChuva =
-      map((int)humidity, 40, 95, 0, 100);
-
-  probChuva = constrain(probChuva, 0, 100);
+  
 
   // 6. Monta os dados no formato XML.
-  // A ordem corresponde aos quatro medidores.
+  // A ordem corresponde aos tres medidores.
 
   String content = "<?xml version=\"1.0\"?>";
   content += "<inputs>";
@@ -173,10 +168,6 @@ void XML_response() {
   content += String(velocidadeVento);
   content += "</analog>";
 
-  // Medidor 4: Chuva simulada
-  content += "<analog>";
-  content += String(probChuva);
-  content += "</analog>";
 
   content += "</inputs>";
 
@@ -197,9 +188,6 @@ void XML_response() {
   Serial.print(velocidadeVento);
   Serial.println(" km/h");
 
-  Serial.print("Chuva simulada: ");
-  Serial.print(probChuva);
-  Serial.println(" %");
 
   Serial.println("------------------------");
 

@@ -194,7 +194,8 @@ body.modo-foco .tabela-medidores td:not(.ativo) {
 }
 
 /* Adiciona uma sombra projetada profunda no medidor selecionado para dar efeito de destaque */
-.tabela-medidores td.ativo canvas {
+.tabela-medidores td.ativo canvas,
+.tabela-medidores td.ativo .indicador-chuva {
   filter: drop-shadow(0 15px 30px rgba(0, 0, 0, 0.35));
 }
 
@@ -239,4 +240,94 @@ body.modo-foco .tabela-medidores td:not(.ativo) {
     font-size: 12px;
     padding: 6px 4px;
   }
+}
+
+/* =========================================================
+   BLOCO 8: INDICADOR CIRCULAR DE PREVISÃO DE CHUVA
+   ========================================================= */
+
+.indicador-chuva {
+  width: 230px;
+  height: 230px;
+  max-width: 100%;
+  margin: 0 auto;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.35s ease, filter 0.35s ease;
+}
+
+.circulo-chuva {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #f7f7fb;
+  border: 9px solid #d6d6df;
+  box-shadow:
+    0 3px 9px rgba(0, 0, 0, 0.25),
+    inset 0 0 0 5px #ffffff,
+    inset 0 0 15px rgba(0, 0, 0, 0.12);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+/* Anel circular que representará a probabilidade */
+.circulo-chuva::before {
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  background: conic-gradient(
+    #9154d6 0%,
+    #9154d6 var(--probabilidade, 0%),
+    #e5d9f5 var(--probabilidade, 0%),
+    #e5d9f5 100%
+  );
+}
+
+/* Centro branco do indicador */
+.circulo-chuva::after {
+  content: "";
+  position: absolute;
+  inset: 30px;
+  background: #f7f7fb;
+  border-radius: 50%;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.08);
+}
+
+.conteudo-chuva {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.titulo-chuva {
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  color: #555;
+}
+
+.porcentagem-chuva {
+  font-family: Arial, sans-serif;
+  font-size: 36px;
+  font-weight: bold;
+  color: #6541a5;
+}
+
+.milimetros-chuva {
+  font-family: Arial, sans-serif;
+  font-size: 17px;
+  font-weight: bold;
+  color: #444;
+}
+
+.fonte-chuva {
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  color: #777;
 }

@@ -1,9 +1,6 @@
 #ifndef INDEX_H
 #define INDEX_H
 
-// Armazena a página HTML da estação meteorológica
-// na memória de programa do ESP32.
-
 const char MAIN_page[] PROGMEM = R"rawliteral(
 
 <!-- Define que o documento segue o padrão HTML5 e configura o idioma como Português do Brasil -->
@@ -19,9 +16,7 @@ const char MAIN_page[] PROGMEM = R"rawliteral(
     <!-- Título que aparece na aba do navegador -->
     <title>Monitoramento</title>
 
-    <!-- Pré-conexão e importação de fontes personalizadas do Google Fonts (Gloria Hallelujah e Playfair) -->
-    <link rel="stylesheet" href="css/main.css">
-    <script src="js/script.js"></script>
+    
     <!-- Vincula o arquivo CSS externo que controla cores, tamanhos e o layout da página -->
     <link rel="stylesheet" href="css/main.css">
 </head>
@@ -91,17 +86,34 @@ const char MAIN_page[] PROGMEM = R"rawliteral(
     <td>
         <!-- Probabilidade de Chuva: tons de lilas e roxo -->
        
-<canvas id="an_gauge_4"
-    data-title="Precipitação"
-    data-units="%"
-    width="230"
-    height="230"
-    data-major-ticks="0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%"
-    data-type="canv-gauge"
-    data-min-value="0"
-    data-max-value="100"
-    data-highlights="0 30 #E9D5FF, 30 60 #C49AF5, 60 80 #9154D6, 80 100 #4B168C">
-</canvas>
+<!-- BLOCO 4: PREVISÃO DE CHUVA - OPEN-METEO -->
+<div class="indicador-chuva" id="indicador-chuva">
+
+    <div class="circulo-chuva" id="circulo-chuva">
+
+        <div class="conteudo-chuva">
+
+            <span class="titulo-chuva">
+                Previsão de Chuva
+            </span>
+
+            <span class="porcentagem-chuva" id="probabilidade-chuva">
+                --%
+            </span>
+
+            <span class="milimetros-chuva" id="precipitacao-mm">
+                -- mm
+            </span>
+
+            <span class="fonte-chuva">
+                Open-Meteo
+            </span>
+
+        </div>
+
+    </div>
+
+</div>
 
     </td>
 </tr>
@@ -117,7 +129,6 @@ const char MAIN_page[] PROGMEM = R"rawliteral(
 </body>
 
 </html>
-
 
 )rawliteral";
 
